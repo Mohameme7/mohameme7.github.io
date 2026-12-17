@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Contour Lines in Meteorology — mohameme7 (@mohameme3)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.12);
+        --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", sans-serif;
+      line-height: 1.75;
+      font-size: 17px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .author {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .author strong {
+      color: var(--text);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      background: var(--bg);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .cover {
+      width: 100%;
+      display: block;
+      max-height: 440px;
+      object-fit: cover;
+      border-bottom: 1px solid var(--border);
+    }
+
+    article {
+      padding: 32px 28px 40px;
+    }
+
+    @media (max-width: 600px) {
+      article {
+        padding: 24px 18px 32px;
+      }
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 1.85rem;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    h2 {
+      margin: 34px 0 12px;
+      font-size: 1.3rem;
+      line-height: 1.4;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    h3 {
+      margin: 24px 0 8px;
+      font-size: 1.08rem;
+      line-height: 1.45;
+    }
+
+    p {
+      margin: 0 0 16px;
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-inline-start: 24px;
+    }
+
+    li {
+      margin-bottom: 10px;
+    }
+
+    figure {
+      margin: 20px 0 26px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    figure img,
+    figure video {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      background: #000;
+    }
+
+    figcaption {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .callout {
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border-inline-start: 4px solid var(--accent);
+      margin: 20px 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      padding: 18px 28px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="author">
+        <strong>mohameme7</strong> (@mohameme3)
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn active" id="btn-en" onclick="setLang('en')">English</button>
+        <button class="lang-btn" id="btn-ar" onclick="setLang('ar')">العربية</button>
+      </div>
+    </header>
+
+    <img class="cover" src="https://pbs.twimg.com/media/HZv3WX-bIAA4b2O?format=jpg&name=orig" alt="Article cover image" />
+
+    <!-- ENGLISH VERSION -->
+    <article id="content-en" lang="en" dir="ltr">
+      <h1>Contour Lines in Meteorology, Common Drawing Errors with a Practical Comparison, and the Myth of the Siberian High and Indian Low</h1>
+
+      <p>Peace, mercy, and blessings of God be upon you.</p>
+      <p>
+        In this article, I will present a lot of information about contour lines, how they are drawn, the criteria that affect them, common errors in interpreting them, and widespread commercial maps and their problems—as well as how they affect our understanding of weather phenomena. I will also present a comparison between a well-known map (Windy) and a map drawn with proper criteria to see where the error lies, and how the concepts of the Siberian High, the Indian Seasonal Low, and "imported weather" came about.
+      </p>
+
+      <h2>First: What are contour lines in meteorology?</h2>
+      <p>
+        Imagine there is a white sheet of paper with dots of different colors—for example, orange dots and blue dots—arranged in a random grid, and we want to connect dots of the same color with a single line, as shown in the two images below.
+      </p>
+
+      <figure>
+        <div class="grid-2">
+          <img src="https://pbs.twimg.com/media/HZv5bLCbMAAadha?format=jpg&name=orig" alt="Colored dots on a grid" />
+          <img src="https://pbs.twimg.com/media/HZv5qZubUAI33PC?format=jpg&name=orig" alt="Connecting matching dots with contour lines" />
+        </div>
+        <figcaption>Figures 1 &amp; 2: Connecting points of equal value across a grid.</figcaption>
+      </figure>
+
+      <p>
+        That, in short, is the idea of contour lines: a line connects equal values across a map grid. For example, if the pressure at a point in the Middle East is 1000 and at a point in Europe is 1000, the contour line connects those values together on one line, and likewise for 1002, etc., as shown in the image below:
+      </p>
+
+      <figure>
+        <img src="https://pbs.twimg.com/media/HZv6GAIbMAAmAhZ?format=png&name=orig" alt="Isobar illustration showing 996 mb, 1000 mb, and 1002 mb" />
+        <figcaption>Figure 3: Isobars connecting equal pressure values (996 mb, 1000 mb, 1002 mb).</figcaption>
+      </figure>
+
+      <h2>Second: Criteria for drawing contour lines</h2>
+      <p>There are several criteria for drawing contour lines, but there are two main ones:</p>
+      <ol>
+        <li>
+          <strong>The contour interval (the difference between each line):</strong> That is, if the interval is 2, we draw each line at a value 2 units away from the previous one. For example, if we draw a line for 1000 and the interval is 2, the next line will be 1002, and so on.
+        </li>
+        <li>
+          <strong>Smoothing:</strong> This is where many issues arise. For example, the European model (ECMWF) grid has a resolution of 9 km, which captures local factors well compared to the American model (GFS) with a resolution of 23 km, which loses much of the terrain and local detail due to its weak horizontal resolution. We will go into detail on this later, God willing, with examples of how smoothing happens in detail.
+        </li>
+      </ol>
+
+      <h2>Third: Errors and problems in the criteria used by commercial services</h2>
+      <p>
+        Recalling the two main criteria mentioned for drawing contour lines, many problems occur in some commercial weather services regarding both of them. Let's break down each one separately:
+      </p>
+      <ol>
+        <li>
+          <strong>Problems with the contour interval:</strong> Some services make the interval between contour lines so large that the viewer may think only a few massive systems are affecting the whole world or vast regions, while these large intervals ignore local variations and influences. Below, I will reduce the precision from an interval of 2 (high precision) down to an interval of 10 (poor precision) using European model data for the same timestamp, so you can see how local details gradually disappear and separate pressure systems get smoothed together as if they were a single, vast, independent system.
+        </li>
+      </ol>
+
+      <figure>
+        <video src="https://video.twimg.com/tweet_video/HZwH6ayaEAI_dvF.mp4" poster="https://pbs.twimg.com/tweet_video_thumb/HZwH6ayaEAI_dvF.jpg" controls autoplay loop muted playsinline></video>
+        <figcaption>Figure 4: Mean sea level pressure comparison as contour interval increases from 2 hPa to 10 hPa.</figcaption>
+      </figure>
+
+      <ol start="2">
+        <li>
+          <strong>Smoothing:</strong> This is a disaster practiced by some websites and apps. Apps lower the quality of displayed data for commercial reasons and to improve user experience, because rendering the full grid at its true resolution on an app or website can hurt smoothness and increase costs for the company. For example, a company might render the European model grid at 23 km resolution or lower instead of its original 9 km resolution. This undoubtedly loses a lot of local detail, smooths out the drawing, and hides local weather systems and the boundaries between systems—even if the contour interval is small. In the next section, I will compare the European model against Windy's poor map for the same variable and the same timestamp.
+        </li>
+      </ol>
+
+      <h2>Comparison between the true European model output drawn accurately and Windy's poor rendering</h2>
+      <p>
+        For this experiment, I will choose the <strong>mean sea level pressure</strong> variable for <strong>2026-12-21 at 15:00 UTC</strong>, and I will use the same map settings as Windy (values from 990 to 1030 hPa, and a contour interval of 2), while comparing the smoothing, which differs greatly.
+      </p>
+
+      <h3>First, the Windy map:</h3>
+      <p>
+        Notice how the map creates the illusion that there is a high-pressure system extending over the Arabian Peninsula from northwest Asia, and that this extension has another distant origin in Siberia.
+      </p>
+      <figure>
+        <img src="https://pbs.twimg.com/media/HZwKg29bIAAY5RI?format=jpg&name=orig" alt="Windy mean sea level pressure map" />
+        <figcaption>Figure 5: Windy map showing an apparent high-pressure extension toward the Arabian Peninsula.</figcaption>
+      </figure>
+
+      <h3>Now, to the map that shows the details accurately without smoothing:</h3>
+      <p>
+        Notice how the effect of mountains and terrain appears over the mountain ranges extending across Iran and Pakistan, and how the extension of contour lines from the surface high in northwest Asia to the Arabian Peninsula has completely disappeared. There is no connection at all between the contour lines of that high's center and the Arabian Peninsula—this is the real data that Windy hides.
+      </p>
+      <figure>
+        <img src="https://pbs.twimg.com/media/HZwK_tOaUAAbjMP?format=jpg&name=orig" alt="Unsmoothed ECMWF mean sea level pressure map" />
+        <figcaption>Figure 6: Unsmoothed mean sea level pressure (2026-12-21 15:00 UTC) showing terrain effects.</figcaption>
+      </figure>
+
+      <h3>Now I will manually smooth the map myself so we can see the effect of smoothing:</h3>
+      <p>
+        Notice how the terrain effect disappears and the extension back to north-central Asia—and from there to Siberia—reappears. The map becomes identical to Windy's poor output!
+      </p>
+      <figure>
+        <img src="https://pbs.twimg.com/media/HZwN_RCa0AAimUs?format=jpg&name=orig" alt="Manually smoothed ECMWF mean sea level pressure map" />
+        <figcaption>Figure 7: Manually smoothed (Gaussian 0.25°) mean sea level pressure, reproducing the Windy illusion.</figcaption>
+      </figure>
+
+      <h2>Fourth: Meteorological errors in analyzing contour lines</h2>
+      <div class="callout">
+        Contour lines do not transport heat, nor do they "extend/expand." The mean sea level pressure variable mostly reflects the upper-air situation. Its rise during cold waves, for example, is a <strong>result</strong>, not the <strong>cause</strong>—the cause is the passage of an upper-level low-pressure trough, which upon departing leaves behind its cold, subsiding air mass, which in turn raises surface pressure due to the relationship between pressure and temperature.
+      </div>
+      <p>
+        The same happens in summer with the myth of the <strong>Indian Seasonal Low</strong> and its "extension": our pressure drops sharply because of intense solar heating and heat domes overhead—it is not low pressure that raises the heat on us. Therefore, one must look at the big picture, the upper levels, and multiple variables, rather than just a single surface variable.
+      </p>
+
+      <h3>The expected cold wave across different parameters</h3>
+      <p>Here I will include a few outputs showing how the low-pressure system expected over the coming days leaves the cold air mass behind it:</p>
+      <ul>
+        <li>Look here at how temperature changes day by day, where the cold air is always on the left side of the trough and its downward-curving contour lines:</li>
+      </ul>
+      <figure>
+        <video src="https://video.twimg.com/amplify_video/2133602460954759168/vid/avc1/1920x1080/z_ht40Af1V6Jnslx.mp4?tag=29" poster="https://pbs.twimg.com/amplify_video_thumb/2133602460954759168/img/KoTUvubzE3GsgfaV.jpg" controls playsinline></video>
+        <figcaption>Figure 8: Daily 2m temperature difference + 500 hPa geopotential height contours.</figcaption>
+      </figure>
+
+      <ul>
+        <li>And look here at vertical velocity and how the subsiding air mass sweeps across the region behind the trough:</li>
+      </ul>
+      <figure>
+        <video src="https://video.twimg.com/amplify_video/2133605953186795520/vid/avc1/1920x1080/z7OJi4T1Un0ZRYZD.mp4?tag=29" poster="https://pbs.twimg.com/amplify_video_thumb/2133605953186795520/img/p5zcb_jcu6-uGRv9.jpg" controls playsinline></video>
+        <figcaption>Figure 9: 500 hPa vertical velocity + 500 hPa geopotential height contours.</figcaption>
+      </figure>
+
+      <p><strong>So where is the Siberian High in all of this?</strong></p>
+
+      <h2>In conclusion</h2>
+      <p>
+        Many false meteorological concepts have swept the region because of old maps, weak models in the past, and neglecting comprehensive analysis of upper levels and root causes while focusing only on surface pressure maps. That was excusable in the past, but there is no excuse to keep repeating these mistakes today with modern models, advanced visualization tools, and scientific progress.
+      </p>
+      <p>
+        I hope you found something useful in this article. May God grant everyone success in what He loves and is pleased with. Peace, mercy, and blessings of God be upon you.
+      </p>
+    </article>
+
+    <!-- ARABIC VERSION -->
+    <article id="content-ar" class="hidden" lang="ar" dir="rtl">
+      <h1>خطوط الكنتور أرصاديا، والأخطاء الشائعة في رسمها مع مقارنة عملية، وخرافة المرتفع السيبيري ومنخفض الهند</h1>
+
+      <p>السلام عليكم ورحمة الله وبركاته.</p>
+      <p>
+        سأطرح في هذه المقالة معلومات كثيرة عن خطوط الكنتور، وكيف يتم رسمها، والمعايير المؤثرة عليها، والأخطاء الشائعة في تفسيرها، والخرائط التجارية المنتشرة ومشاكلها وكيف تؤثر على فهم الظواهر الجوية، وسأطرح مقارنة بين خريطة مشهورة (Windy) وخريطة مرسومة بمعايير صحيحة لمعرفة أين يقع الخطأ، وكيف أتت مفاهيم المرتفع السيبيري ومنخفض الهند الموسمي والطقس المستورد.
+      </p>
+
+      <h2>أولا: ما هي خطوط الكنتور في الأرصاد؟</h2>
+      <p>
+        تخيل لو كانت هناك ورقة بيضاء وعليها نقاط بألوان مختلفة، مثلا نقاط باللون البرتقالي ونقاط باللون الأزرق على شكل شبكة عشوائية، وأردنا إيصال النقاط متشابهة اللون بخط واحد كما هو موضح في الصورتين أدناه.
+      </p>
+
+      <figure>
+        <div class="grid-2">
+          <img src="https://pbs.twimg.com/media/HZv5bLCbMAAadha?format=jpg&name=orig" alt="نقاط ملونة على شبكة" />
+          <img src="https://pbs.twimg.com/media/HZv5qZubUAI33PC?format=jpg&name=orig" alt="توصيل النقاط المتشابهة بخطوط كنتور" />
+        </div>
+        <figcaption>الشكل 1 و 2: توصيل النقاط ذات القيم المتشابهة على الشبكة.</figcaption>
+      </figure>
+
+      <p>
+        هكذا هي فكرة خطوط الكنتور باختصار، وهي أن الخط يمثل وصلا بين القيم المتشابهة على شبكة الخريطة، فمثلا الضغط في نقطة ما في الشرق الأوسط 1000، وفي نقطة في أوروبا 1000، فيقوم خط الكنتور بوصل هذه القيم ببعضها البعض على خط واحد، وهكذا 1002 إلخ كما هو موضح في الصورة أدناه:
+      </p>
+
+      <figure>
+        <img src="https://pbs.twimg.com/media/HZv6GAIbMAAmAhZ?format=png&name=orig" alt="مثال على خطوط تساوي الضغط" />
+        <figcaption>الشكل 3: خطوط تساوي الضغط (Isobars) لقيم 996 و 1000 و 1002 مليبار.</figcaption>
+      </figure>
+
+      <h2>ثانيا: معايير رسم خطوط الكنتور</h2>
+      <p>هناك عدة معايير لرسم خطوط الكنتور، ولكن هناك معياران أساسيان وهما:</p>
+      <ol>
+        <li>
+          <strong>الفرق بين كل خط:</strong> أي لو كان الفرق قيمته 2 فسنرسم كل خط على بعد قيمة 2 من الخط الذي قبله. مثلا لو رسمنا خطا لقيمة 1000، وكان الفرق 2، فالخط الذي يليه سيكون قيمته 1002 وهكذا.
+        </li>
+        <li>
+          <strong>التمهيد:</strong> وهنا تقع الكثير من الإشكالات، فمثلا شبكة النموذج الأوروبي دقتها 9 كيلومترات، وهو يقوم برصد العوامل المحلية بشكل جيد مقارنة بالنموذج الأمريكي ذي دقة 23 كيلومترا والذي يضيع من التضاريس والتفاصيل المحلية كثيرا نظرا لدقته الأفقية الضعيفة، وسنفصل في هذا لاحقا إن شاء الله تعالى مع الأمثلة وكيف يحدث التمهيد بالتفصيل.
+        </li>
+      </ol>
+
+      <h2>ثالثا: الأخطاء والمشاكل في المعايير للخدمات التجارية</h2>
+      <p>
+        لو استذكرنا المعيارين الأساسيين المذكورين لرسم خطوط الكنتور، فإن هناك مشاكل كثيرة تحدث في بعض الخدمات التجارية الأرصادية في هذين المعيارين وسنفصل كل واحد على حدة:
+      </p>
+      <ol>
+        <li>
+          <strong>مشاكل في قيمة الفرق:</strong> فبعض الخدمات تقوم بجعل الفرق بين خطوط الكنتور كبيرا بطريقة قد تجعل الناظر يعتقد أن هناك فقط عدة مؤثرات كبيرة تؤثر على كل العالم أو على مساحات واسعة، وتقوم هذه الفروق بإهمال التغيرات والمؤثرات المحلية. سأقوم في الأسفل بتقليل الدقة من فرق 2 (دقة عالية) وصولا إلى فرق 10 (دقة رديئة) حتى ترى كيف تختفي التفاصيل المحلية تدريجيا ويتم تمهيد أنظمة الضغط الجوي المتفرقة وكأنها نظام واحد واسع مستقل باستخدام بيانات النموذج الأوروبي لنفس الوقت.
+        </li>
+      </ol>
+
+      <figure>
+        <video src="https://video.twimg.com/tweet_video/HZwH6ayaEAI_dvF.mp4" poster="https://pbs.twimg.com/tweet_video_thumb/HZwH6ayaEAI_dvF.jpg" controls autoplay loop muted playsinline></video>
+        <figcaption>الشكل 4: الضغط على مستوى سطح البحر مع زيادة الفرق بين الخطوط من 2 إلى 10.</figcaption>
+      </figure>
+
+      <ol start="2">
+        <li>
+          <strong>التمهيد:</strong> وهو كارثة تمارسها بعض المواقع والتطبيقات، حيث تقوم التطبيقات بخفض جودة البيانات المعروضة لاعتبارات تجارية وتحسين تجربة المستخدم لأن عرض الشبكة كاملة بدقتها الحقيقية على التطبيق أو الموقع قد يؤثر على سلاسة العرض ويزيد التكلفة على الشركة، مثلا تقوم الشركة بجعل شبكة النموذج الأوروبي بدقة 23 كيلومترا أو أقل بدلا من دقته الأصلية (9 كيلومترات)، وهذا بلا شك يضيع الكثير من التفاصيل المحلية ويمهد الرسم ويخفي الأنظمة الجوية المحلية والفواصل بين الأنظمة، حتى ولو كان الفرق بين قيم الخطوط قليلا، وسأقوم بعمل مقارنة للنموذج الأوروبي وخريطة Windy السيئة لنفس المتغير ونفس الوقت في الفقرة القادمة.
+        </li>
+      </ol>
+
+      <h2>مقارنة بين مخرجات النموذج الأوروبي الحقيقية برسم دقيق وصحيح أرصاديا، ورسم Windy الرديء لها</h2>
+      <p>
+        لهذه التجربة، سأقوم باختيار متغير <strong>الضغط المخفض إلى مستوى سطح البحر</strong> تاريخ <strong>2026-12-21 الساعة الثالثة مساء بتوقيت غرينتش</strong>، وسأختار نفس معايير الخريطة على ويندي (القيم من 990 وحتى 1030 هكتوباسكال، وفرق الخطوط 2) ولكن سنقارن التمهيد والذي يختلف كثيرا.
+      </p>
+
+      <h3>أولا، خريطة Windy:</h3>
+      <p>
+        لاحظ كيف أن الخريطة توهم الناظر بأن هناك مرتفعا جويا ممتدا على شبه الجزيرة العربية من شمال غرب آسيا، ولهذا الامتداد أصل آخر بعيد من سيبيريا.
+      </p>
+      <figure>
+        <img src="https://pbs.twimg.com/media/HZwKg29bIAAY5RI?format=jpg&name=orig" alt="خريطة Windy للضغط الجوي" />
+        <figcaption>الشكل 5: خريطة Windy التي توهم بامتداد المرتفع الجوي نحو شبه الجزيرة العربية.</figcaption>
+      </figure>
+
+      <h3>والآن إلى الخريطة التي تظهر التفاصيل بدقة دون تمهيد:</h3>
+      <p>
+        لاحظ كيف يظهر تأثير الجبال والتضاريس على سلاسل الجبال الممتدة في إيران وباكستان، وكيف أن امتداد خطوط الكنتور من المرتفع السطحي شمال غرب آسيا إلى شبه الجزيرة العربية قد اختفى تماما، ولا يوجد أي اتصال بين خطوط الكنتور بين مركز هذا المرتفع وشبه الجزيرة العربية، وهذه هي البيانات الحقيقية التي يخفيها Windy.
+      </p>
+      <figure>
+        <img src="https://pbs.twimg.com/media/HZwK_tOaUAAbjMP?format=jpg&name=orig" alt="خريطة النموذج الأوروبي دون تمهيد" />
+        <figcaption>الشكل 6: الضغط على مستوى سطح البحر دون تمهيد (2026-12-21 15:00 UTC).</figcaption>
+      </figure>
+
+      <h3>وسأقوم الآن بتمهيد الخريطة أنا شخصيا من عندي حتى نرى تأثير التمهيد:</h3>
+      <p>
+        لاحظ كيف اختفى تأثير التضاريس وعاد الامتداد للمرتفع شمال وسط آسيا ومن ثم سيبيريا، والخريطة مطابقة لمخرجات Windy السيئة!
+      </p>
+      <figure>
+        <img src="https://pbs.twimg.com/media/HZwN_RCa0AAimUs?format=jpg&name=orig" alt="خريطة النموذج الأوروبي بعد التمهيد" />
+        <figcaption>الشكل 7: الضغط على مستوى سطح البحر بعد التمهيد (Gaussian 0.25 deg).</figcaption>
+      </figure>
+
+      <h2>رابعا: الأخطاء الأرصادية في تحليل خطوط الكنتور</h2>
+      <div class="callout">
+        خطوط الكنتور لا تنقل الحرارة، ولا تتمدد، ومتغير الضغط المخفض إلى سطح البحر في الغالب يعكس الوضع العلوي، وارتفاعه مثلا مع موجات البرد هو <strong>نتيجة</strong> وليس <strong>السبب</strong>، إذ السبب هو عبور منخفض جوي في طبقات الجو العليا ثم عند رحيله يترك خلفه كتلته الباردة الهابطة والتي بدورها ترفع الضغط السطحي نظرا لعلاقة الضغط مع درجة الحرارة.
+      </div>
+      <p>
+        وهذا يحدث صيفا أيضا مع خرافة <strong>المنخفض الهندي الموسمي</strong> وامتداده، حيث إن الضغط عندنا ينخفض بشدة بسبب التسخين الشمسي الشديد جدا والقبب الحرارية فوقنا وليس الضغط المنخفض من يرفع الحرارة علينا، لذا يجب أن يتم النظر إلى الصورة الشاملة والطبقات العليا والمتغيرات المختلفة، وليس فقط متغيرا سطحيا واحدا.
+      </p>
+
+      <h3>موجة البرد المتوقعة في مختلف الباراميترات:</h3>
+      <p>هنا سأضع بعض المخرجات التي توضح كيف يخلف المنخفض الجوي المتوقع الأيام القادمة الكتلة الباردة خلفه:</p>
+      <ul>
+        <li>شاهد هنا كيف تتغير الحرارة بشكل يومي، حيث البرودة دائما في يسار المنخفض وخطوطه المنحنية إلى الأسفل:</li>
+      </ul>
+      <figure>
+        <video src="https://video.twimg.com/amplify_video/2133602460954759168/vid/avc1/1920x1080/z_ht40Af1V6Jnslx.mp4?tag=29" poster="https://pbs.twimg.com/amplify_video_thumb/2133602460954759168/img/KoTUvubzE3GsgfaV.jpg" controls playsinline></video>
+        <figcaption>الشكل 8: الفرق اليومي بالحرارة + خطوط الضغط الجوي على مستوى 500.</figcaption>
+      </figure>
+
+      <ul>
+        <li>وشاهد هنا السرعة الرأسية وكيف تجتاح الكتلة الهابطة المنطقة خلف المنخفض:</li>
+      </ul>
+      <figure>
+        <video src="https://video.twimg.com/amplify_video/2133605953186795520/vid/avc1/1920x1080/z7OJi4T1Un0ZRYZD.mp4?tag=29" poster="https://pbs.twimg.com/amplify_video_thumb/2133605953186795520/img/p5zcb_jcu6-uGRv9.jpg" controls playsinline></video>
+        <figcaption>الشكل 9: السرعة الرأسية على مستوى 500 + خطوط الضغط الجوي على مستوى 500.</figcaption>
+      </figure>
+
+      <p><strong>فأين المرتفع السيبيري من الموضوع؟</strong></p>
+
+      <h2>وختاما:</h2>
+      <p>
+        اجتاحت المنطقة مفاهيم أرصادية خاطئة كثيرة جدا بسبب الخرائط القديمة وضعف النماذج قديما، وإهمال التحليل الشامل للمستويات العلوية والمسببات والتركيز فقط على خرائط الضغط السطحي، وهذا معذور قديما، ولكن لا يوجد أي عذر للاستمرار على هذه الأخطاء مع صدور نماذج وأدوات عرض حديثة وتطور العلم.
+      </p>
+      <p>
+        وأتمنى أن تكونوا قد استفدتم شيئا من هذه المقالة، وأسأل الله أن يوفق الجميع لما يحبه ويرضاه، والسلام عليكم ورحمة الله وبركاته.
+      </p>
+    </article>
+
+    <footer>
+      <span>Author: mohameme7 (@mohameme3)</span>
+      <span>English &amp; العربية</span>
+    </footer>
+  </div>
+
+  <script>
+    function setLang(lang) {
+      const en = document.getElementById('content-en');
+      const ar = document.getElementById('content-ar');
+      const btnEn = document.getElementById('btn-en');
+      const btnAr = document.getElementById('btn-ar');
+      if (lang === 'ar') {
+        en.classList.add('hidden');
+        ar.classList.remove('hidden');
+        btnAr.classList.add('active');
+        btnEn.classList.remove('active');
+        document.documentElement.lang = 'ar';
+        document.documentElement.dir = 'rtl';
+      } else {
+        ar.classList.add('hidden');
+        en.classList.remove('hidden');
+        btnEn.classList.add('active');
+        btnAr.classList.remove('active');
+        document.documentElement.lang = 'en';
+        document.documentElement.dir = 'ltr';
+      }
+    }
+  </script>
+</body>
+</html>
